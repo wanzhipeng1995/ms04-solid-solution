@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>固溶体的晶体结构</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* 布局:页头 + 8 个步骤;主画布(全宽);副画布 | 本步讲解(要点 + 推理链 + 试一试);控制;名词解释;原理与公式。 */
+:root{
+  --bg:#F1F1F5; --surface:#FFFFFF; --surface-2:#F5F5F9; --ink:#191A24; --muted:#5E6072; --line:#D8D9E3;
+  --accent:#4C3FB8; --accent-ink:#FFFFFF; --accent-soft:#E7E4FA;
+  --atom:#3B3D52; --pos:#E03131; --neg:#1C7ED6; --wave:#4C3FB8; --c1:#E8590C; --c2:#2B8A3E; --c3:#C2255C; --gap:#E03131;
+  --grid:rgba(25,26,36,.08); --tick:rgba(25,26,36,.45); --pill:rgba(255,255,255,.93); --canvas:#FBFBFD;
+  --f-ui:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  --f-num:ui-monospace,"SF Mono","Cascadia Mono",Consolas,"Roboto Mono",Menlo,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0E0E14; --surface:#16161F; --surface-2:#1C1C27; --ink:#E6E6F0; --muted:#9A9CB2; --line:#2B2C3A;
+  --accent:#A89BFF; --accent-ink:#0E0E14; --accent-soft:#25213F;
+  --atom:#C9CBE0; --pos:#FF6B6B; --neg:#74C0FC; --wave:#A89BFF; --c1:#FFA94D; --c2:#69DB7C; --c3:#F783AC; --gap:#FF6B6B;
+  --grid:rgba(230,230,240,.07); --tick:rgba(230,230,240,.45); --pill:rgba(22,22,31,.93); --canvas:#12121A;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0E0E14; --surface:#16161F; --surface-2:#1C1C27; --ink:#E6E6F0; --muted:#9A9CB2; --line:#2B2C3A;
+  --accent:#A89BFF; --accent-ink:#0E0E14; --accent-soft:#25213F;
+  --atom:#C9CBE0; --pos:#FF6B6B; --neg:#74C0FC; --wave:#A89BFF; --c1:#FFA94D; --c2:#69DB7C; --c3:#F783AC; --gap:#FF6B6B;
+  --grid:rgba(230,230,240,.07); --tick:rgba(230,230,240,.45); --pill:rgba(22,22,31,.93); --canvas:#12121A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--ink);margin:0}
+body{font-family:var(--f-ui);font-size:15px;line-height:1.6}
+.wrap{max-width:1320px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-direction:column;gap:10px}
+.eyebrow{font-size:12px;letter-spacing:.14em;color:var(--muted);margin:0 0 4px}
+h1{font-size:clamp(24px,3.2vw,34px);line-height:1.15;margin:0;font-weight:750}
+.lede{margin:6px 0 0;color:var(--muted);max-width:86ch}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 12px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;line-height:1.25}
+.tab small{font-size:11.5px;color:var(--muted)}
+.tab:hover{border-color:var(--accent)}
+.tab[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+button:focus-visible,input:focus-visible,summary:focus-visible,canvas:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;min-width:0;display:flex;flex-direction:column}
+.panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:6px 12px;padding:10px 14px 8px;flex-wrap:wrap}
+.panel-head b{font-size:14px;font-weight:650}
+.panel-head span{font-size:12px;color:var(--muted)}
+.cv{position:relative;width:100%;background:var(--canvas)}
+.cv canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#aBox{aspect-ratio:2.5/1;min-height:240px}
+#bBox{aspect-ratio:1.3/1}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px 16px;min-width:0;display:flex;flex-direction:column;gap:10px}
+.card h2{font-size:13px;margin:0;color:var(--muted);font-weight:600;letter-spacing:.06em}
+.lesson h3{margin:0;font-size:17px}
+.lesson p{margin:0;font-size:14.5px}
+.lesson ul,.lesson ol{margin:0;padding-left:20px;font-size:14px}
+.lesson li+li{margin-top:3px}
+.chain{border-left:3px solid var(--accent);padding:6px 0 6px 12px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.chain .q{font-family:"Times New Roman",Times,serif;font-size:16px;background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:4px 8px;overflow-x:auto;white-space:nowrap}
+.chain .q small{font-family:var(--f-ui);font-size:12px;color:var(--muted);margin-left:8px}
+.try{background:var(--accent-soft);border-radius:8px;padding:8px 12px;font-size:14px}
+.try b{color:var(--accent)}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 20px;align-items:end}
+.field{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center}
+.field label{font-size:13.5px}
+.field output{font-family:var(--f-num);font-size:13px;font-weight:600}
+.field input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--accent);margin:0}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:inherit;font-size:14px;border-radius:8px;padding:7px 12px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.read{font-family:var(--f-num);font-size:13.5px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;white-space:pre-wrap}
+.term{border-bottom:1.5px dotted var(--accent);cursor:help}
+.tip{position:fixed;z-index:50;max-width:min(340px,calc(100vw - 24px));background:var(--surface);color:var(--ink);border:1px solid var(--accent);border-radius:8px;padding:9px 11px;font-size:13.5px;line-height:1.55;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.tip b{color:var(--accent)}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.gloss div{border:1px solid var(--line);border-radius:8px;padding:9px 12px;background:var(--surface-2);font-size:13.5px}
+.gloss div b{display:block;color:var(--accent);margin-bottom:2px}
+details.theory{background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+details.theory>summary{cursor:pointer;padding:14px 16px;font-weight:650;list-style:none;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+details.theory>summary::-webkit-details-marker{display:none}
+details.theory>summary::before{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s}
+details.theory[open]>summary::before{transform:rotate(45deg)}
+details.theory>summary span{font-weight:400;color:var(--muted);font-size:13px}
+.tb{padding:0 16px 20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 32px}
+.tb h3{font-size:15px;margin:0 0 6px}
+.tb p{margin:0 0 8px}
+.eq{font-family:"Times New Roman",Times,serif;font-size:17px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:6px 0 10px;overflow-x:auto;white-space:nowrap}
+@media (max-width:900px){.pair,.tb{grid-template-columns:minmax(0,1fr)} #aBox{aspect-ratio:1.6/1} .tab{flex:1 1 calc(50% - 8px)}}
+</style>
+</head>
+<body>
+<style>
+.ctab{border-collapse:collapse;font-size:13px;width:100%}
+.ctab th,.ctab td{border:1px solid var(--line);padding:3px 7px;text-align:center}
+.ctab th{background:var(--surface-2);color:var(--muted);font-weight:600}
+.ctab td.hl{background:var(--accent-soft);font-weight:700}
+.tblw{overflow-x:auto}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <p class="eyebrow">材料科学基础(徐恒钧主编)· 第二章 材料的结构 · 第三节 固溶体的晶体结构 · 交互演示</p>
+      <h1>固溶体:把别的原子“溶”进晶体里</h1>
+      <p class="lede">外来组元进入晶体,占据主晶相质点的位置(置换)或间隙位置(间隙),仍保持一个晶相——这就是<span class="term" data-t="固溶体">固溶体</span>。它像溶液,只是“溶剂”是晶体。这一节回答:溶质能溶多少?放在哪里?电荷怎样平衡?排列有没有规律?</p>
+    </div>
+    <div class="tabs" role="group" aria-label="步骤" id="tabs"></div>
+  </header>
+
+  <section class="panel">
+    <div class="panel-head"><b id="aTitle"></b><span id="aSub"></span></div>
+    <div class="cv" id="aBox"><canvas id="cvA"></canvas></div>
+  </section>
+
+  <section class="pair">
+    <div class="panel">
+      <div class="panel-head"><b id="bTitle"></b><span id="bSub"></span></div>
+      <div class="cv" id="bBox"><canvas id="cvB"></canvas></div>
+    </div>
+    <div class="card lesson" id="lesson"></div>
+  </section>
+
+  <section class="card">
+    <h2>控制</h2>
+    <div class="ctl" id="ctl"></div>
+    <div class="btns" id="btns"></div>
+    <div class="read" id="read" hidden></div>
+  </section>
+
+  <section class="card">
+    <h2>名词解释(正文里带虚线下划线的词可以点开)</h2>
+    <div class="gloss" id="gloss"></div>
+  </section>
+
+  <details class="theory">
+    <summary>本节要点汇总<span>分类 · 缺陷方程 · 四个影响因素 · 间隙类型 · 有序化</span></summary>
+    <div class="tb">
+      <section><h3>分类</h3><p>按溶质位置:置换固溶体、间隙固溶体;按溶解度:连续(无限)固溶体、有限固溶体。</p></section>
+      <section><h3>尺寸因素</h3><div class="eq">Δr = (r₁ − r₂)/r₁:&lt;15% 可连续;15%~30% 有限;&gt;30% 很难</div></section>
+      <section><h3>电子浓度</h3><p>极限电子浓度约 1.4(一价面心立方金属约 1.36,体心立方约 1.48)。</p></section>
+      <section><h3>缺陷方程的三条平衡</h3><p>位置关系(主晶相正负离子格位数之比不变)、质量平衡、电中性。</p></section>
+    </div>
+  </details>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const TAU = Math.PI * 2, PI = Math.PI;
+const GL = {
+  '固溶体': '外来组元(溶质)进入晶体(溶剂)中,占据主晶相质点位置的一部分或间隙位置的一部分,仍保持一个晶相。可看作溶质溶解在溶剂中形成的“固态溶液”。',
+  '溶剂': '固溶体中含量多、保持原有晶体结构的组元(主晶相)。',
+  '溶质': '溶入主晶相的外来组元。',
+  '置换固溶体': '溶质原子或离子取代溶剂中原子或离子所形成的固溶体。',
+  '间隙固溶体': '溶质原子较小,进入溶剂晶格的间隙位置所形成的固溶体。',
+  '连续固溶体': '溶质与溶剂可以任意比例互溶(浓度 0 ~ 100%)的固溶体,也叫无限固溶体,只能是置换固溶体。',
+  '有限固溶体': '溶质只能在一定浓度范围内溶入的固溶体,超过溶解度就会析出新相。',
+  '固溶度': '一定条件下溶质在溶剂中的最大溶解量。',
+  '晶格畸变': '溶质原子与溶剂原子大小不同,使周围原子偏离理想位置,晶格发生扭曲。',
+  '缺陷反应方程': '用符号表示外来组元进入晶体时占据什么位置、产生什么缺陷的方程,如 Al₂O₃ → 2Al·_Mg + V″_Mg + 3O_O。',
+  '空位': 'V,晶格中本应有质点却空着的位置。V″_Mg 表示镁位上的空位带两个负电荷(相对于原来的 Mg²⁺)。',
+  '有效电荷': '缺陷符号右上角的“·”表示一个正电荷,“′”表示一个负电荷,是相对于原来位置上离子而言的电荷差。',
+  '电负性因素': '溶质与溶剂电负性相差越大,越倾向于形成化合物而不是固溶体,溶解度越小。',
+  '电子浓度': '合金中价电子总数与原子总数之比 e/a。固溶体的电子浓度超过某一极限就不稳定。',
+  '极限电子浓度': '固溶体能保持稳定的最大电子浓度,一价面心立方金属约 1.36,体心立方约 1.48,常取 1.4。',
+  '有序固溶体': '溶质原子与溶剂原子按一定规律分别占据一定位置、形成长程有序排列的固溶体,也叫超结构。',
+  '偏聚': '同类原子倾向于聚集在一起,形成溶质富集的小区域。',
+  '短程有序': '在小范围内异类原子相邻的几率高于无序分布,但没有长程规律。'
+};
+$('gloss').innerHTML = Object.entries(GL).map(([k, v]) => `<div><b>${k}</b>${v}</div>`).join('');
+const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; document.body.appendChild(tip);
+let tipFor = null;
+function showTip(el) { const t = el.dataset.t; tip.innerHTML = `<b>${t}</b><br>${GL[t] || ''}`; tip.hidden = false; const r = el.getBoundingClientRect(); const tw = tip.offsetWidth, th = tip.offsetHeight; let x = Math.min(window.innerWidth - tw - 12, Math.max(12, r.left)); let y = r.bottom + 6; if (y + th > window.innerHeight - 8) y = r.top - th - 6; tip.style.left = x + 'px'; tip.style.top = y + 'px'; tipFor = el; }
+document.addEventListener('mouseover', e => { const el = e.target.closest('.term'); if (el) showTip(el); });
+document.addEventListener('mouseout', e => { const el = e.target.closest('.term'); if (el && tipFor === el) { tip.hidden = true; tipFor = null; } });
+document.addEventListener('click', e => { const el = e.target.closest('.term'); if (el) { if (tipFor === el && !tip.hidden) { tip.hidden = true; tipFor = null; } else showTip(el); } else if (!e.target.closest('.tip')) { tip.hidden = true; tipFor = null; } });
+
+const T = (w, l) => `<span class="term" data-t="${w}">${l || w}</span>`;
+/* ================= 画布工具 ================= */
+let C = {};
+const VARS = ['bg','surface','surface-2','ink','muted','line','accent','atom','pos','neg','wave','c1','c2','c3','gap','grid','tick','pill','canvas','f-ui','f-num'];
+function readColors() { const cs = getComputedStyle(document.documentElement); VARS.forEach(v => C[v] = cs.getPropertyValue('--' + v).trim()); }
+const cvs = {}; let dpr = 1;
+function setup(id) { const c = $(id); cvs[id] = { c, g: c.getContext('2d'), w: 0, h: 0 }; new ResizeObserver(() => { const r = c.getBoundingClientRect(); dpr = Math.min(devicePixelRatio || 1, 2); Object.assign(cvs[id], { w: r.width, h: r.height }); c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); }).observe(c.parentElement); }
+['cvA', 'cvB'].forEach(setup);
+function begin(id) { const o = cvs[id]; o.g.setTransform(dpr, 0, 0, dpr, 0, 0); o.g.clearRect(0, 0, o.w, o.h); return o; }
+function arrow(g, x1, y1, x2, y2, col, lw = 2.2) {
+  const L = Math.hypot(x2 - x1, y2 - y1); if (L < 3) return;
+  const a = Math.atan2(y2 - y1, x2 - x1), hs = Math.min(9, L * .45);
+  g.strokeStyle = col; g.fillStyle = col; g.lineWidth = lw;
+  g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2 - Math.cos(a) * hs * .8, y2 - Math.sin(a) * hs * .8); g.stroke();
+  g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - Math.cos(a - .45) * hs, y2 - Math.sin(a - .45) * hs); g.lineTo(x2 - Math.cos(a + .45) * hs, y2 - Math.sin(a + .45) * hs); g.closePath(); g.fill();
+}
+function pill(g, txt, x, y, col, align = 'center', size = 12) {
+  g.font = `600 ${size}px ${C['f-ui']}`; const tw = g.measureText(txt).width + 10, h = size + 7;
+  const x0 = align === 'center' ? x - tw / 2 : align === 'right' ? x - tw : x;
+  g.fillStyle = C.pill; g.beginPath(); g.roundRect ? g.roundRect(x0, y - h / 2, tw, h, 4) : g.rect(x0, y - h / 2, tw, h); g.fill();
+  g.fillStyle = col; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(txt, x0 + 5, y + .5);
+}
+function txt(g, s, x, y, col, size = 12, align = 'center', base = 'middle', weight = 500) { g.font = `${weight} ${size}px ${C['f-ui']}`; g.fillStyle = col; g.textAlign = align; g.textBaseline = base; g.fillText(s, x, y); }
+function niceStep(raw) { const p = Math.pow(10, Math.floor(Math.log10(raw))); const f = raw / p; return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p; }
+// 通用坐标系
+function axes(g, W, H, o) {
+  const { x0, x1, y0, y1, L = 46, R = 14, T = 14, B = 30, xl = '', yl = '', xt = null } = o;
+  const pw = W - L - R, ph = H - T - B, X = x => L + (x - x0) / (x1 - x0) * pw, Y = y => T + ph - (y - y0) / (y1 - y0) * ph;
+  g.strokeStyle = C.grid; g.lineWidth = 1; g.font = `10.5px ${C['f-num']}`; g.fillStyle = C.muted;
+  const ys = niceStep((y1 - y0) / 5); g.textAlign = 'right'; g.textBaseline = 'middle';
+  for (let y = Math.ceil(y0 / ys) * ys; y <= y1 + 1e-9; y += ys) { g.beginPath(); g.moveTo(L, Y(y)); g.lineTo(L + pw, Y(y)); g.stroke(); g.fillText(+y.toFixed(2) + '', L - 5, Y(y)); }
+  g.textAlign = 'center'; g.textBaseline = 'top';
+  if (xt) xt.forEach(([v, s]) => { g.beginPath(); g.moveTo(X(v), T); g.lineTo(X(v), T + ph); g.stroke(); g.fillText(s, X(v), T + ph + 5); });
+  else { const xs = niceStep((x1 - x0) / 6); for (let x = Math.ceil(x0 / xs) * xs; x <= x1 + 1e-9; x += xs) { g.beginPath(); g.moveTo(X(x), T); g.lineTo(X(x), T + ph); g.stroke(); g.fillText(+x.toFixed(2) + '', X(x), T + ph + 5); } }
+  g.strokeStyle = C.tick; g.beginPath(); g.moveTo(L, T); g.lineTo(L, T + ph); g.lineTo(L + pw, T + ph); g.stroke();
+  g.fillStyle = C.muted; g.font = `11px ${C['f-ui']}`; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText(yl, L + 5, T + 2);
+  g.textAlign = 'right'; g.textBaseline = 'bottom'; g.fillText(xl, L + pw - 4, T + ph - 3);
+  return { X, Y, L, T, pw, ph };
+}
+function curve(g, fn, a, b, X, Y, col, lw = 2, dash = [], n = 300) { g.strokeStyle = col; g.lineWidth = lw; g.setLineDash(dash); g.beginPath(); for (let i = 0; i <= n; i++) { const x = a + (b - a) * i / n, y = fn(x); i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y)); } g.stroke(); g.setLineDash([]); }
+
+
+const P = { t: 0, kind: 0, dr: 0.12, x: 0.3, eq: 0, eqStep: 3, pair: 0, el: 0, ip: 0, eps: -1, kT: 1.0, mcRun: 1, conc: 0.5 };
+function hexRGB(s) { if (s.startsWith('#')) { const h = s.slice(1); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); } const m = s.match(/\d+/g); return m ? m.slice(0, 3).map(Number) : [128, 128, 128]; }
+function sphere(g, x, y, r, col, alpha = 1, label) { const [R, G, B] = hexRGB(col), gr = g.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.1, x, y, r); gr.addColorStop(0, `rgba(${Math.min(255, R + 110)},${Math.min(255, G + 110)},${Math.min(255, B + 110)},${alpha})`); gr.addColorStop(1, `rgba(${R * 0.6 | 0},${G * 0.6 | 0},${B * 0.6 | 0},${alpha})`); g.fillStyle = gr; g.beginPath(); g.arc(x, y, Math.max(1, r), 0, TAU); g.fill(); if (label) txt(g, label, x, y, '#fff', Math.max(9, r * 0.7), 'center', 'middle', 700); }
+// 伪随机(固定种子,保证画面稳定)
+function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+const STEPS = [];
+// ① 置换与间隙
+STEPS.push({
+  tab: ['① 固溶体的两种类型', '置换 · 间隙'],
+  aT: '二维示意:溶剂晶格中的溶质原子与它引起的晶格畸变(图 2-56、2-58)', aS: '拖动尺寸差;溶质周围的溶剂原子被推开或拉近(位移已放大)',
+  bT: '两种固溶体的对比', bS: '',
+  ctl: [['kind', '类型', 0, 1, 1, v => ['置换固溶体', '间隙固溶体'][v]], ['dr', '溶质与溶剂的尺寸差 Δr', -0.3, 0.3, 0.01, v => (v * 100).toFixed(0) + '%']],
+  lesson: () => `<h3>① ${T('固溶体')}的分类</h3>
+<p>外来组元引入晶体后,占据主晶相质点位置的一部分或间隙位置的一部分,仍保持一个晶相。它和溶液一样是均匀的,但由于外来组元的引入,破坏了质点排列的有序性,引起周期势场的畸变——它是一种<b>点缺陷</b>。</p>
+<div class="chain"><div>按溶质的位置:${T('置换固溶体')}(溶质取代溶剂原子的位置)和${T('间隙固溶体')}(溶质进入间隙)。</div><div>按固溶度:${T('连续固溶体')}(0 ~ 100% 任意比例,只能是置换型)和${T('有限固溶体')}。</div></div>
+<p>无论哪种,溶质与溶剂原子大小不同,周围原子都会偏离平衡位置,产生${T('晶格畸变')};溶质比溶剂大时周围原子被推开,小时被拉近。畸变越大,能量越高,固溶度越小。间隙固溶体的畸变一般更大,所以间隙固溶体都是有限固溶体。</p>`,
+  drawA(o) {
+    const g = o.g, W = o.w, H = o.h, s = Math.min(W / 14, H / 7.5), nx = Math.floor(W / s), ny = Math.floor(H / s), x0 = (W - (nx - 1) * s) / 2, y0 = (H - (ny - 1) * s) / 2, ci = Math.floor(nx / 2), cj = Math.floor(ny / 2), R = s * 0.42;
+    const sx = x0 + ci * s + (P.kind ? s / 2 : 0), sy = y0 + cj * s + (P.kind ? s / 2 : 0), dr = P.kind ? 0.25 + Math.abs(P.dr) : P.dr;
+    for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { if (!P.kind && i === ci && j === cj) continue; let x = x0 + i * s, y = y0 + j * s; const dx = x - sx, dy = y - sy, d = Math.hypot(dx, dy); const u = dr * s * 2.2 * Math.pow(s / d, 2); x += dx / d * u; y += dy / d * u; sphere(g, x, y, R, '#5E6072', 0.85); }
+    sphere(g, sx, sy, P.kind ? R * 0.45 : R * (1 + P.dr), P.kind ? '#E03131' : '#E8590C', 1, '溶质');
+    txt(g, P.kind ? '间隙固溶体:小原子挤进间隙,周围原子被推开' : `置换固溶体:溶质${P.dr > 0 ? '较大,周围原子被推开' : P.dr < 0 ? '较小,周围原子被拉近' : '与溶剂一样大,几乎无畸变'}`, 12, 12, C.ink, 14, 'left', 'top', 700);
+  },
+  drawB(o) {
+    const g = o.g, W = o.w, H = o.h, rows = [['', '置换固溶体', '间隙固溶体'], ['溶质位置', '溶剂原子的格点', '晶格间隙'], ['溶质大小', '与溶剂相近', '很小(H、C、N、B)'], ['固溶度', '可有限可连续', '只能有限'], ['例子', 'Cu–Ni、MgO–NiO', 'C 在 Fe 中、CaO 在 ZrO₂ 中']];
+    const cw = W / 3; rows.forEach((r, i) => r.forEach((c, j) => txt(g, c, j === 0 ? 10 : cw * (j + 0.5), H * (0.12 + i * 0.18), i === 0 ? C.accent : j === 0 ? C.muted : (j === P.kind + 1 ? C.ink : C.muted), 13.5, j === 0 ? 'left' : 'center', 'middle', i === 0 || j === P.kind + 1 ? 700 : 400)));
+  }
+});
+// ② 连续置换固溶体
+STEPS.push({
+  tab: ['② 连续(无限)固溶体', 'MgO–NiO · Cu–Ni'],
+  aT: 'NiO 逐渐溶入 MgO:Ni²⁺ 随机取代 Mg²⁺,一直可以到 100%(图 2-57)', aS: '拖动组成 x:Mg₁₋ₓNiₓO。O²⁻ 骨架不变',
+  bT: '组成与点阵常数(示意)', bS: '连续固溶体的点阵常数随组成近似线性变化(维加德定律,补充)',
+  ctl: [['x', '组成 x(Mg₁₋ₓNiₓO)', 0, 1, 0.01, v => v.toFixed(2)]],
+  lesson: () => `<h3>② ${T('连续固溶体')}</h3>
+<p>若溶质与溶剂可以按任意比例互溶,称为连续(无限)固溶体,如 MgO–NiO、MgO–FeO、Al₂O₃–Cr₂O₃、ThO₂–UO₂、PbZrO₃–PbTiO₃、Ni–Cu、Fe–Cr、Cu–Au、Ag–Au。用${T('缺陷反应方程')}表示:</p>
+<div class="chain"><div class="q">NiO(溶质)→(在 MgO 中)Ni_Mg + O_O   Mg₁₋ₓNiₓO,x = 0 ~ 1</div><div class="q">Ni(溶质)→(在 Cu 中)Ni_Cu   Cu₁₋ₓNiₓ,x = 0 ~ 1</div><div>式中 Ni_Mg 表示 Ni²⁺ 占据 Mg²⁺ 的位置(写在主晶相左边,溶质写在箭头上方),O_O 表示 O²⁻ 占据 O²⁻ 位置。电价相同,所以不需要电荷补偿。</div></div>
+<p>能形成连续固溶体的条件:两者结构相同、尺寸相差小于 15%、电负性相近、电价相同(见第 ④ 步)。</p>`,
+  drawA(o) {
+    const g = o.g, W = o.w, H = o.h, s = Math.min(W / 16, H / 8), nx = Math.floor(W / s), ny = Math.floor(H / s), x0 = (W - (nx - 1) * s) / 2, y0 = (H - (ny - 1) * s) / 2, r = rng(7); let cnt = 0, tot = 0;
+    for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const x = x0 + i * s, y = y0 + j * s; if ((i + j) % 2) sphere(g, x, y, s * 0.45, '#2B8A3E', 0.6, ''); else { const ni = r() < P.x; tot++; if (ni) cnt++; sphere(g, x, y, s * 0.3, ni ? '#1C7ED6' : '#E8590C', 1, ''); } }
+    txt(g, `Mg²⁺(橙)${tot - cnt} 个,Ni²⁺(蓝)${cnt} 个,O²⁻(绿)不变`, 12, 12, C.ink, 14, 'left', 'top', 700);
+  },
+  drawB(o) {
+    const g = o.g, ax = axes(g, o.w, o.h, { x0: 0, x1: 1, y0: 0.416, y1: 0.424, xl: 'x(NiO 的摩尔分数)', yl: 'a / nm' }), a = x => 0.4212 + (0.4177 - 0.4212) * x;
+    curve(g, a, 0, 1, ax.X, ax.Y, C.accent, 2.4); g.fillStyle = C.gap; g.beginPath(); g.arc(ax.X(P.x), ax.Y(a(P.x)), 6, 0, TAU); g.fill();
+    txt(g, `a ≈ ${a(P.x).toFixed(4)} nm`, ax.X(P.x) + 8, ax.Y(a(P.x)) - 8, C.gap, 13, 'left', 'bottom', 700); txt(g, 'MgO 0.4212', ax.L + 4, ax.Y(0.4212) - 4, C.muted, 11, 'left', 'bottom'); txt(g, 'NiO 0.4177', ax.L + ax.pw - 4, ax.Y(0.4177) - 4, C.muted, 11, 'right', 'bottom');
+  }
+});
+// ③ 缺陷方程
+const EQS = [
+  { n: 'Al₂O₃ 溶入 MgO(不等价置换)', host: 'MgO', sol: 'Al₂O₃', steps: ['① 写出溶质:Al₂O₃ 中有 2 个 Al³⁺、3 个 O²⁻', '② 位置关系:主晶相 MgO 中正、负离子格位数之比 1:1 必须保持。3 个 O²⁻ 占 3 个 O 位 ⇒ 需要 3 个 Mg 位,但只有 2 个 Al³⁺ ⇒ 空出 1 个 Mg 位(空位)', '③ 电荷:Al³⁺ 占 Mg²⁺ 位多 +1 价,记为 Al·_Mg;镁空位少了 +2 价,记为 V″_Mg。2 × (+1) + (−2) = 0,电中性', '④ 写出方程'], eq: 'Al₂O₃ —(MgO)→ 2Al·_Mg + V″_Mg + 3O_O', formula: 'Mg₁₋₃ₓ/₂Al_xO', sites: { Mg: [['Al', 2], ['V', 1]], O: [['O', 3]] } },
+  { n: 'Zn 溶入 Cu(等价、金属)', host: 'Cu', sol: 'Zn', steps: ['① Zn 原子取代 Cu 原子的位置', '② 金属中没有正负格位比例限制', '③ 金属原子不带有效电荷', '④ 写出方程'], eq: 'Zn —(Cu)→ Zn_Cu', formula: 'Cu₁₋ₓZnₓ(x &lt; 1,有限固溶)', sites: { Cu: [['Zn', 1]] } },
+  { n: 'CaO 溶入 ZrO₂(阳离子填隙)', host: 'ZrO₂', sol: 'CaO', steps: ['① 2 个 CaO:2 个 Ca²⁺、2 个 O²⁻', '② ZrO₂ 中 Zr:O = 1:2。2 个 O²⁻ 占 2 个 O 位 ⇒ 只需 1 个 Zr 位;1 个 Ca²⁺ 占 Zr 位,另 1 个 Ca²⁺ 进入间隙', '③ Ca²⁺ 占 Zr⁴⁺ 位少 2 价:Ca″_Zr;间隙 Ca²⁺ 带 +2:Ca··_i。(−2) + (+2) = 0', '④ 写出方程(1800 ℃ 下 CaO 少于 0.15 时)'], eq: '2CaO —(ZrO₂)→ Ca″_Zr + Ca··_i + 2O_O', formula: 'Zr₁₋ₓCa₂ₓO₂', sites: { Zr: [['Ca', 1]], i: [['Ca', 1]], O: [['O', 2]] } },
+  { n: 'YF₃ 溶入 CaF₂(阴离子填隙)', host: 'CaF₂', sol: 'YF₃', steps: ['① YF₃:1 个 Y³⁺、3 个 F⁻', '② CaF₂ 中 Ca:F = 1:2。Y³⁺ 占 1 个 Ca 位 ⇒ 只需 2 个 F 位,多出的 1 个 F⁻ 进入间隙', '③ Y³⁺ 占 Ca²⁺ 位多 +1:Y·_Ca;间隙 F⁻ 带 −1:F′_i。(+1) + (−1) = 0', '④ 写出方程'], eq: 'YF₃ —(CaF₂)→ Y·_Ca + F′_i + 2F_F', formula: 'Ca₁₋ₓYₓF₂₊ₓ', sites: { Ca: [['Y', 1]], i: [['F', 1]], F: [['F', 2]] } }
+];
+STEPS.push({
+  tab: ['③ 有限固溶体与缺陷方程', '位置 · 质量 · 电荷'],
+  aT: '写缺陷反应方程的思路:逐步检查三条平衡', aS: '用“推导步骤”一步步前进',
+  bT: '溶质离子在主晶相中占的位置', bS: '彩色方块 = 被溶质离子(或空位、间隙离子)占据的格位',
+  ctl: [['eq', '例子', 0, 3, 1, v => EQS[v].n], ['eqStep', '推导步骤', 0, 3, 1, v => '第 ' + (v + 1) + ' 步']],
+  lesson: () => { const e = EQS[P.eq]; return `<h3>③ ${T('有限固溶体')}与${T('缺陷反应方程')}</h3>
+<p>溶质只在一定浓度内溶入的叫有限固溶体,如 MgO–Al₂O₃、MgO–CaO、ZrO₂–CaO、Fe–C、Cu–Zn。离子晶体中,不等价离子置换时必须有电荷补偿,常伴随产生${T('空位')}或间隙离子。写缺陷方程要满足三条:</p>
+<div class="chain"><div>(1)<b>位置关系</b>:主晶相中正、负离子格位数之比保持不变;</div><div>(2)<b>质量平衡</b>:方程两边质量相等(空位质量为零);</div><div>(3)<b>电中性</b>:两边${T('有效电荷')}总和相等(· 表示 +1,′ 表示 −1)。</div></div>
+<p><b>${e.n}</b>:${e.steps.slice(0, P.eqStep + 1).join('<br>')}</p>
+<div class="q" style="font-family:'Times New Roman',serif;font-size:17px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:6px 10px">${P.eqStep >= 3 ? e.eq + '   ⇒ ' + e.formula : '……'}</div>`; },
+  drawA(o) {
+    const g = o.g, W = o.w, H = o.h, e = EQS[P.eq];
+    const ck = [['位置关系', P.eqStep >= 1], ['质量平衡', P.eqStep >= 3], ['电中性', P.eqStep >= 2]];
+    ck.forEach(([n, ok], i) => { const x = W * (0.18 + i * 0.32), y = H * 0.32; g.fillStyle = ok ? C.c2 : C['surface-2']; g.globalAlpha = ok ? .2 : 1; g.beginPath(); g.arc(x, y, Math.min(W, H) * 0.12, 0, TAU); g.fill(); g.globalAlpha = 1; g.strokeStyle = ok ? C.c2 : C.line; g.lineWidth = 2; g.stroke(); txt(g, n, x, y - 8, ok ? C.c2 : C.muted, 15, 'center', 'middle', 700); txt(g, ok ? '✓' : '…', x, y + 16, ok ? C.c2 : C.muted, 18, 'center', 'middle', 700); });
+    txt(g, P.eqStep >= 3 ? e.eq : '(推导完成后在此显示方程)', W / 2, H * 0.72, P.eqStep >= 3 ? C.accent : C.muted, 20, 'center', 'middle', 700);
+  },
+  drawB(o) {
+    const g = o.g, W = o.w, H = o.h, e = EQS[P.eq], keys = Object.keys(e.sites), cw = Math.min(W / 8, 56);
+    keys.forEach((k, i) => { const y = H * (0.2 + i * 0.26); txt(g, k === 'i' ? '间隙' : k + ' 位', 12, y, C.muted, 14, 'left', 'middle', 700); let x = W * 0.25; e.sites[k].forEach(([sp, n]) => { for (let j = 0; j < n; j++) { const vac = sp === 'V', col = vac ? C.gap : sp === 'O' || sp === 'F' ? C.c2 : C.accent; g.strokeStyle = col; g.lineWidth = 2; g.setLineDash(vac ? [4, 3] : []); g.strokeRect(x, y - cw / 2, cw - 6, cw - 6); g.setLineDash([]); if (!vac) { g.fillStyle = col; g.globalAlpha = .25; g.fillRect(x, y - cw / 2, cw - 6, cw - 6); g.globalAlpha = 1; } txt(g, vac ? 'V' : sp, x + (cw - 6) / 2, y - 3, col, 15, 'center', 'middle', 700); x += cw; } }); });
+  }
+});
+// ④ 影响因素
+const PAIRS = [['Ni–Cu', 0.1246, 0.1278, 'fcc–fcc', '连续'], ['NiO–MgO(Ni²⁺/Mg²⁺)', 0.069, 0.072, 'NaCl–NaCl', '连续'], ['Mn–γ-Fe', 0.112, 0.124, 'fcc–fcc', '连续'], ['Zn–Cu', 0.1332, 0.1278, 'hcp–fcc', '有限(38%)'], ['CaO–MgO(Ca²⁺/Mg²⁺)', 0.100, 0.072, 'NaCl–NaCl', '有限'], ['Pb–Cu', 0.175, 0.1278, 'fcc–fcc', '几乎不溶']];
+const ECU = [['Zn', 2, 38], ['Ga', 3, 20], ['Ge', 4, 12], ['As', 5, 7]];
+STEPS.push({
+  tab: ['④ 影响固溶度的因素', '尺寸 · 结构 · 电负性 · 电子浓度'],
+  aT: '尺寸因素:Δr = (r₁ − r₂)/r₁', aS: '选一组溶质–溶剂,看尺寸差落在哪个区间',
+  bT: '电子浓度因素:不同价的元素在 Cu 中的最大固溶度', bS: '价越高溶得越少,但换算成电子浓度后都约为 1.4',
+  ctl: [['pair', '溶质–溶剂', 0, 5, 1, v => PAIRS[v][0]]],
+  lesson: () => { const [n, r2, r1, st, res] = PAIRS[P.pair], d = Math.abs(r1 - r2) / Math.max(r1, r2); return `<h3>④ 形成置换固溶体的影响因素</h3>
+<div class="chain"><div><b>1. 尺寸</b>:原子(离子)大小越接近,置换后晶格畸变越小,越稳定。经验:Δr = (r₁ − r₂)/r₁ &lt; 15% 可能形成连续固溶体(必要而非充分);15% ~ 30% 只能形成有限固溶体;&gt; 30% 很难形成固溶体,而容易形成中间相或化合物。</div><div><b>2. 晶体结构类型</b>:结构相同是形成连续固溶体的必要条件。NiO–MgO、Mn–γ-Fe 结构相同且 Δr &lt; 15%,可连续互溶;MgO–CaO、Co–α-Fe 结构不同或尺寸差大,只能有限互溶。</div><div><b>3. ${T('电负性因素', '电负性')}</b>:电负性相近有利于形成固溶体;相差越大,越易形成化合物,固溶度越小。</div><div><b>4. ${T('电子浓度')}</b>:e/a = 价电子总数/原子总数。Zn、Ga、Ge、As 在 Cu 中的最大固溶度分别为 38%、20%、12%、7%,换算成电子浓度都接近 1.4——这就是${T('极限电子浓度')}(一价 fcc 约 1.36,bcc 约 1.48)。</div></div>
+<p><b>当前</b>:${n},r 分别为 ${r2}、${r1} nm,Δr = ${(d * 100).toFixed(1)}%,结构 ${st} ⇒ 实际:${res}。</p>`; },
+  drawA(o) {
+    const g = o.g, [n, r2, r1, st, res] = PAIRS[P.pair], d = Math.abs(r1 - r2) / Math.max(r1, r2), ax = axes(g, o.w, o.h, { x0: 0, x1: 0.45, y0: 0, y1: 1, xl: 'Δr', yl: '', xt: [[0, '0'], [0.15, '15%'], [0.3, '30%'], [0.45, '45%']] });
+    [[0, 0.15, C.c2, '可能连续'], [0.15, 0.3, C.c1, '有限'], [0.3, 0.45, C.gap, '很难']].forEach(([a, b, c, l]) => { g.fillStyle = c; g.globalAlpha = .18; g.fillRect(ax.X(a), ax.T, ax.X(b) - ax.X(a), ax.ph); g.globalAlpha = 1; txt(g, l, ax.X((a + b) / 2), ax.T + 14, c, 14, 'center', 'middle', 700); });
+    const W = o.w, cx = ax.X(Math.min(0.44, d)); g.strokeStyle = C.accent; g.lineWidth = 3; g.beginPath(); g.moveTo(cx, ax.T + 30); g.lineTo(cx, ax.T + ax.ph); g.stroke();
+    const yb = ax.T + ax.ph * 0.62, sc = Math.min(W, o.h) * 0.9; sphere(g, cx - r1 * sc * 0.6 - 4, yb, r1 * sc * 0.55, '#5E6072', 0.85); sphere(g, cx + r2 * sc * 0.6 + 4, yb, r2 * sc * 0.55, '#E8590C', 0.95);
+    txt(g, `${n}:Δr = ${(d * 100).toFixed(1)}%`, cx, ax.T + 34, C.accent, 14, 'center', 'top', 700);
+  },
+  drawB(o) {
+    const g = o.g, ax = axes(g, o.w, o.h, { x0: 1.5, x1: 5.5, y0: 0, y1: 45, xl: '溶质价电子数', yl: '最大固溶度 / at%', xt: ECU.map(([n, v]) => [v, `${n}(${v})`]) });
+    ECU.forEach(([n, v, s]) => { const e = 1 + (v - 1) * s / 100; g.fillStyle = C.accent; g.globalAlpha = .55; g.fillRect(ax.X(v) - 16, ax.Y(s), 32, ax.Y(0) - ax.Y(s)); g.globalAlpha = 1; txt(g, `${s}%`, ax.X(v), ax.Y(s) - 4, C.ink, 12, 'center', 'bottom', 700); txt(g, `e/a = ${e.toFixed(2)}`, ax.X(v), ax.Y(s) - 20, C.gap, 12, 'center', 'bottom', 700); });
+    $('read').hidden = false; $('read').textContent = 'e/a = [1 × (1 − x) + v × x],x 为溶质原子分数,Cu 为 1 价。例 Zn:1 × 0.62 + 2 × 0.38 = 1.38';
+  }
+});
+// ⑤ 间隙固溶体
+STEPS.push({
+  tab: ['⑤ 间隙固溶体', '原子 · 阳离子 · 阴离子填隙'],
+  aT: '三种间隙固溶体', aS: '用滑块切换',
+  bT: 'C 在两种铁中的溶解度差别(补充数据)', bS: 'γ-Fe(fcc)的八面体空隙比 α-Fe(bcc)的大,能溶下更多碳',
+  ctl: [['ip', '类型', 0, 2, 1, v => ['原子填隙(C 在 Fe 中)', '阳离子填隙(CaO 在 ZrO₂ 中)', '阴离子填隙(YF₃ 在 CaF₂ 中)'][v]]],
+  lesson: () => `<h3>⑤ ${T('间隙固溶体')}</h3>
+<p>若溶质原子比较小,能进入溶剂晶格的间隙位置,就形成间隙固溶体。固溶度不仅与溶质原子大小有关,还与溶剂晶体中间隙的形状和大小有关。常见的有:</p>
+<div class="chain"><div>(1)<b>原子填隙</b>:H、C、B、N 等半径较小的元素容易进入金属晶格的间隙,如碳在铁中形成间隙固溶体。</div><div>(2)<b>阳离子填隙</b>:CaO 加入 ZrO₂,当 CaO 小于 0.15 时,1800 ℃ 下:</div><div class="q">2CaO —(ZrO₂)→ Ca″_Zr + Ca··_i + 2O_O</div><div>(3)<b>阴离子填隙</b>:YF₃ 加入 CaF₂:</div><div class="q">YF₃ —(CaF₂)→ Y·_Ca + F′_i + 2F_F</div></div>
+<p>间隙原子使晶格畸变比置换更大,所以间隙固溶体都是有限固溶体;溶入后点阵常数增大。</p>`,
+  drawA(o) {
+    const g = o.g, W = o.w, H = o.h, s = Math.min(W / 14, H / 7), nx = Math.floor(W / s), ny = Math.floor(H / s), x0 = (W - (nx - 1) * s) / 2, y0 = (H - (ny - 1) * s) / 2, ip = P.ip, r = rng(11);
+    for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const x = x0 + i * s, y = y0 + j * s, cat = (i + j) % 2 === 0;
+      if (ip === 0) sphere(g, x, y, s * 0.45, '#5E6072', 0.8); else { if (cat) { const sub = r() < 0.15; sphere(g, x, y, s * 0.3, sub ? '#E03131' : '#E8590C', 1, sub ? (ip === 1 ? 'Ca' : 'Y') : ''); } else sphere(g, x, y, s * 0.42, '#2B8A3E', 0.55); } }
+    const r2 = rng(5); for (let k = 0; k < 8; k++) { const i = Math.floor(r2() * (nx - 1)), j = Math.floor(r2() * (ny - 1)), x = x0 + (i + 0.5) * s, y = y0 + (j + 0.5) * s; sphere(g, x, y, s * (ip === 0 ? 0.2 : ip === 1 ? 0.28 : 0.36), ip === 2 ? '#1C7ED6' : '#E03131', 1, ip === 0 ? 'C' : ip === 1 ? 'Ca' : 'F'); }
+    txt(g, ['小原子 C 进入 Fe 晶格间隙', '一半 Ca²⁺ 占 Zr⁴⁺ 位(红),另一半进入间隙', 'Y³⁺ 占 Ca²⁺ 位(红),多出的 F⁻ 进入间隙(蓝)'][ip], 12, 12, C.ink, 14, 'left', 'top', 700);
+  },
+  drawB(o) {
+    const g = o.g, W = o.w, H = o.h, data = [['γ-Fe(fcc)', '八面体空隙 r_B/r_A = 0.414', 2.11], ['α-Fe(bcc)', '八面体空隙 r_B/r_A = 0.15', 0.0218]];
+    data.forEach(([n, d, v], i) => { const y = H * (0.25 + i * 0.4), w = W * 0.7 * Math.log10(v * 100 + 1) / Math.log10(212); txt(g, n, 12, y - 22, C.ink, 15, 'left', 'middle', 700); txt(g, d, 12, y, C.muted, 12.5, 'left', 'middle'); g.fillStyle = C.accent; g.globalAlpha = .55; g.fillRect(12, y + 14, w, 18); g.globalAlpha = 1; txt(g, `C 最大溶解度 ${v}%`, 18 + w, y + 23, C.ink, 13, 'left', 'middle', 700); });
+  }
+});
+// ⑥ 有序与无序(蒙特卡罗)
+const NM = 48; let LAT = null;
+function initLat() { LAT = new Int8Array(NM * NM); const r = rng(42); for (let i = 0; i < NM * NM; i++) LAT[i] = r() < P.conc ? 1 : 0; }
+const id = (i, j) => ((j + NM) % NM) * NM + ((i + NM) % NM);
+function unlike(i, j, v) { let c = 0; for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (LAT[id(i + di, j + dj)] !== v) c++; return c; }
+function mcSweep(n) { for (let k = 0; k < n; k++) { const i = Math.random() * NM | 0, j = Math.random() * NM | 0, d = Math.random() < 0.5 ? [1, 0] : [0, 1], i2 = i + d[0], j2 = j + d[1], a = LAT[id(i, j)], b = LAT[id(i2, j2)]; if (a === b) continue;
+  const before = unlike(i, j, a) + unlike(i2, j2, b); LAT[id(i, j)] = b; LAT[id(i2, j2)] = a; const after = unlike(i, j, b) + unlike(i2, j2, a); const dE = P.eps * (after - before);
+  if (dE > 0 && Math.random() > Math.exp(-dE / P.kT)) { LAT[id(i, j)] = a; LAT[id(i2, j2)] = b; } } }
+function orderParams() { let ab = 0, tot = 0, lro = 0, nA = 0; for (let j = 0; j < NM; j++) for (let i = 0; i < NM; i++) { const v = LAT[id(i, j)]; if (LAT[id(i + 1, j)] !== v) ab++; if (LAT[id(i, j + 1)] !== v) ab++; tot += 2; if (v) { nA++; lro += ((i + j) % 2 ? 1 : -1); } } return { pAB: ab / tot, lro: nA ? Math.abs(lro) / nA : 0 }; }
+STEPS.push({
+  tab: ['⑥ 有序固溶体与微观不均匀性', '无序 · 偏聚 · 有序'],
+  aT: '二维固溶体的原子排列(蒙特卡罗模拟,两种原子各占一定比例)', aS: '原子不断与邻居交换位置,按能量和温度决定是否接受。模拟在持续运行',
+  bT: '有序程度', bS: '异类原子近邻比例 p_AB:完全无序时为 2x(1−x);偏聚时更小,有序时更大',
+  ctl: [['eps', '异类原子结合倾向 ε(负 = 喜欢异类,正 = 喜欢同类)', -1, 1, 0.05, v => v.toFixed(2)], ['kT', '温度 kT', 0.15, 4, 0.01, v => v.toFixed(2)], ['conc', '溶质浓度(重新开始生效)', 0.1, 0.5, 0.01, v => v.toFixed(2)]],
+  btn: [['重新随机分布', () => initLat()], ['冷却到低温', () => { P.kT = 0.3; syncCtl(); }], ['加热到高温', () => { P.kT = 3.5; syncCtl(); }]],
+  lesson: () => `<h3>⑥ ${T('有序固溶体')}与固溶体的微观不均匀性</h3>
+<p>在置换和间隙固溶体中,溶质原子的分布一般是无序的,即统计分布。但它们可能偏离完全无序(图 2-59):</p>
+<div class="chain"><div>(a)完全无序;(b)${T('偏聚')}:同类原子结合能大于异类原子,同类原子扎堆;(c)部分有序(${T('短程有序')}):异类原子结合能更大,异类原子倾向相邻;(d)完全有序:在一定成分下,溶质原子按一定规律占据固定位置,形成${T('有序固溶体')}(超结构)。</div><div>主要取决于同类原子间与异类原子间结合能的相对大小。</div><div>有序固溶体加热到某一温度以上会变成无序固溶体(热运动打乱排列),缓慢冷却又会重新有序。这种转变伴随许多性能的突变。</div></div>
+<div class="try"><b>试一试:</b>ε = −1、浓度 0.5,点“冷却到低温”,看出现棋盘状有序畴;再“加热到高温”,有序消失。把 ε 改成 +1 再冷却,看到偏聚。</div>`,
+  enter() { if (!LAT) initLat(); },
+  drawA(o) {
+    const g = o.g, W = o.w, H = o.h, s = Math.min(W / NM, H / NM) * 0.98, x0 = (W - NM * s) / 2, y0 = (H - NM * s) / 2;
+    for (let j = 0; j < NM; j++) for (let i = 0; i < NM; i++) { g.fillStyle = LAT[id(i, j)] ? '#E8590C' : '#5E6072'; g.globalAlpha = LAT[id(i, j)] ? 1 : 0.35; g.beginPath(); g.arc(x0 + (i + .5) * s, y0 + (j + .5) * s, s * 0.42, 0, TAU); g.fill(); }
+    g.globalAlpha = 1;
+  },
+  drawB(o) {
+    const g = o.g, W = o.w, H = o.h, { pAB, lro } = orderParams(), x = P.conc, rnd = 2 * x * (1 - x);
+    this.hist = this.hist || []; if (!this._t || P.t - this._t > 0.2) { this.hist.push(pAB); if (this.hist.length > 120) this.hist.shift(); this._t = P.t; }
+    const ax = axes(g, W, H, { x0: 0, x1: 120, y0: 0, y1: 1, xl: '时间', yl: 'p_AB' }); g.strokeStyle = C.muted; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(ax.L, ax.Y(rnd)); g.lineTo(ax.L + ax.pw, ax.Y(rnd)); g.stroke(); g.setLineDash([]); txt(g, '完全无序', ax.L + ax.pw - 4, ax.Y(rnd) - 4, C.muted, 11, 'right', 'bottom');
+    g.strokeStyle = C.accent; g.lineWidth = 2; g.beginPath(); this.hist.forEach((v, i) => i ? g.lineTo(ax.X(i), ax.Y(v)) : g.moveTo(ax.X(i), ax.Y(v))); g.stroke();
+    const st = pAB > rnd + 0.06 ? '有序(异类原子相邻)' : pAB < rnd - 0.06 ? '偏聚(同类原子聚集)' : '接近无序'; txt(g, `p_AB = ${pAB.toFixed(3)} → ${st};长程序参数 ${lro.toFixed(2)}`, ax.L + 6, ax.T + 6, C.ink, 12.5, 'left', 'top', 700);
+  },
+  tick(dt) { if (LAT) mcSweep(6000); }
+});
+/* ================= 框架 ================= */
+let cur = 0;
+$('tabs').innerHTML = STEPS.map((s, i) => `<button class="tab" data-s="${i}" aria-pressed="${i === 0}">${s.tab[0]}<small>${s.tab[1]}</small></button>`).join('');
+$('tabs').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) setStep(+b.dataset.s); });
+function setStep(i) {
+  cur = i; const s = STEPS[i];
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.s === i)));
+  $('aTitle').textContent = s.aT; $('aSub').textContent = s.aS; $('bTitle').textContent = s.bT; $('bSub').textContent = s.bS;
+  if (typeof refreshLesson === 'function') refreshLesson(); else $('lesson').innerHTML = s.lesson(); if (typeof buildOps === 'function') buildOps(); if (s.enter) s.enter.call(s);
+  $('ctl').innerHTML = (s.ctl || []).map(([k, l, mn, mx, st]) => `<div class="field"><label for="c_${k}">${l}</label><output id="o_${k}"></output><input id="c_${k}" data-k="${k}" type="range" min="${mn}" max="${mx}" step="${st}"></div>`).join('');
+  $('btns').innerHTML = (s.btn || []).map(([l], j) => `<button class="btn" data-b="${j}">${l}</button>`).join('');
+  $('read').hidden = true;
+  syncCtl();
+}
+$('ctl').addEventListener('input', e => { const k = e.target.dataset.k; if (!k) return; P[k] = +e.target.value; if (k === 'a' || k === 'xi') getJ(); P.wanAuto = false; P.siAuto = false; if (k === 'pathS') P.playing = false; syncCtl(); });
+$('btns').addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (!b) return; STEPS[cur].btn[+b.dataset.b][1](); });
+function syncCtl(quiet) { (STEPS[cur].ctl || []).forEach(([k, , , , , f]) => { const el = $('c_' + k); if (!el) return; if (!quiet || document.activeElement !== el) el.value = P[k]; $('o_' + k).textContent = f(P[k]); }); }
+$('cvA').addEventListener('click', e => { const s = STEPS[cur]; if (!s.click) return; const r = e.currentTarget.getBoundingClientRect(); s.click.call(s, e.clientX - r.left, e.clientY - r.top); });
+
+{ const c = $('cvA'); let dn = false;
+  const at = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  c.addEventListener('pointerdown', e => { const s = STEPS[cur]; if (!s.drag) return; dn = true; c.setPointerCapture(e.pointerId); s.drag.call(s, ...at(e)); });
+  c.addEventListener('pointermove', e => { const s = STEPS[cur]; c.style.cursor = s.drag ? 'crosshair' : 'default'; if (dn && s.drag) s.drag.call(s, ...at(e)); });
+  c.addEventListener('pointerup', () => dn = false); c.addEventListener('pointercancel', () => dn = false); }
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now; P.t += dt;
+  const s = STEPS[cur]; if (s.tick) s.tick.call(s, dt);
+  if (cvs.cvA.w) s.drawA.call(s, begin('cvA')); if (cvs.cvB.w) s.drawB.call(s, begin('cvB'));
+  requestAnimationFrame(frame);
+}
+const themeRefresh = () => readColors();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', themeRefresh);
+new MutationObserver(themeRefresh).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+readColors(); setStep(0); requestAnimationFrame(frame);
+
+var refreshLesson = function () { $('lesson').innerHTML = STEPS[cur].lesson(); };
+$('ctl').addEventListener('input', e => { refreshLesson(); if (e.target.dataset.k === 'conc') initLat(); });
+window.sim = { P, STEPS, setStep, EQS, orderParams, mcSweep, initLat };
+})();
+</script>
+
+</body>
+</html>
